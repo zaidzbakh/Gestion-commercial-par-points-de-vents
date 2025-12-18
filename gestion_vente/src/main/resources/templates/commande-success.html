@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commande validée</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .success-container {
+      max-width: 720px;
+      width: 100%;
+      animation: successAnimation 0.8s ease-out;
+    }
+
+    @keyframes successAnimation {
+      0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(30px);
+      }
+      50% {
+        transform: scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .card-success {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .success-icon-container {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .success-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      animation: checkmark 0.6s ease-out 0.3s both;
+    }
+
+    @keyframes checkmark {
+      0% {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.2) rotate(10deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    .success-text {
+      color: white;
+      position: relative;
+      z-index: 1;
+    }
+
+    .success-text h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .success-text p {
+      font-size: 15px;
+      opacity: 0.95;
+      margin: 0;
+    }
+
+    .badge-simulation {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      z-index: 1;
+    }
+
+    .card-body {
+      padding: 40px;
+    }
+
+    .order-info-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 24px;
+      border: 2px solid rgba(16, 185, 129, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-info-card::before {
+      content: '✓';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      font-size: 120px;
+      color: rgba(16, 185, 129, 0.05);
+      transform: rotate(15deg);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-item {
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .info-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #10b981;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .info-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .info-value.status {
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .description {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border-left: 4px solid #10b981;
+    }
+
+    .card-footer {
+      padding: 30px 40px 40px;
+      background: #f8f9fa;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+      min-width: 200px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #e0e0e0;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-secondary:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .card-header,
+      .card-body,
+      .card-footer {
+        padding: 30px 24px;
+      }
+
+      .success-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 32px;
+      }
+
+      .success-text h1 {
+        font-size: 22px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        width: 100%;
+        min-width: auto;
+      }
+
+      .card-footer {
+        flex-direction: column-reverse;
+      }
+
+      .badge-simulation {
+        position: static;
+        display: inline-block;
+        margin-top: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="success-container">
+    <div class="card-success">
+      
+      <!-- HEADER -->
+      <div class="card-header">
+       
+        <div class="success-icon-container">
+          <div class="success-icon">✓</div>
+          <div class="success-text">
+            <h1>Commande validée avec succès !</h1>
+            <p>Votre commande a été enregistrée dans notre système</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="card-body">
+        <div class="order-info-card">
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">📦 Code produit</div>
+              <div class="info-value" th:text="${codeProduit}">P001</div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">🛒 Quantité</div>
+              <div class="info-value" th:text="${quantite}">1</div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">✓ Statut</div>
+              <div class="info-value status">
+                <span class="status-dot"></span>
+                Confirmée
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="description">
+          💡 <strong>Prochaines étapes :</strong> Vous pouvez retourner au catalogue pour passer une nouvelle commande ou télécharger votre facture PDF générée automatiquement.
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="card-footer">
+        <a th:href="@{/produits}" class="btn btn-secondary">
+          ← Retour au catalogue
+        </a>
+        
+        <a th:href="@{'/commande/facture/' + ${codeProduit} + '/' + ${quantite}}"
+           class="btn btn-primary">
+          📄 Télécharger la facture PDF
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

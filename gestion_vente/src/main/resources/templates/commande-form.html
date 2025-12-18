@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passer une commande</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 20px 0;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      margin-bottom: 30px;
+      animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .main-container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 30px;
+      animation: slideIn 0.7s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-title {
+      color: #fff;
+      font-size: 32px;
+      font-weight: 600;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+    }
+
+    .card-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      background: #fff;
+      outline: none;
+      color: #333;
+    }
+
+    input:focus:not(:disabled) {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    input:disabled {
+      background: #f8f9fa;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    input[type="number"] {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      flex: 1;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #667eea;
+      border: 2px solid #667eea;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    .product-info-card {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 2px solid rgba(102, 126, 234, 0.2);
+    }
+
+    .product-info-card h3 {
+      color: #667eea;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .info-value {
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .quantity-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      border: 2px dashed #667eea;
+    }
+
+    .quantity-section label {
+      color: #667eea;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .card-container {
+        padding: 30px 24px;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="main-container">
+      <span class="navbar-brand">Gestion des ventes</span>
+    </div>
+  </nav>
+
+  <div class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Passer une commande</h1>
+      <p class="page-subtitle">Complétez les informations ci-dessous pour finaliser votre commande</p>
+    </div>
+
+    <div class="card-container">
+      <form th:action="@{/commande/valider}" method="post">
+
+        <!-- Code produit caché -->
+        <input type="hidden" name="codeProduit" th:value="${produit.codeProduit}"/>
+
+        <div class="product-info-card">
+          <h3>📦 Informations du produit</h3>
+          
+          <div class="info-row">
+            <span class="info-label">Code produit</span>
+            <span class="info-value" th:text="${produit.codeProduit}"></span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Nom du produit</span>
+            <span class="info-value" th:text="${produit.nomProduit}"></span>
+          </div>
+          
+          <div class="info-row">
+            <span class="info-label">Prix unitaire</span>
+            <span class="info-value" th:text="${produit.prixProduit} + ' DH'"></span>
+          </div>
+        </div>
+
+        <div class="quantity-section">
+          <label for="quantite">🛒 Quantité à commander</label>
+          <input type="number" 
+                 id="quantite"
+                 name="quantite" 
+                 min="1" 
+                 th:value="${quantite}"
+                 required
+                 placeholder="Entrez la quantité">
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary">✓ Valider la commande</button>
+          <a href="/produits" class="btn btn-secondary">← Retour</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
